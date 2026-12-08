@@ -53,6 +53,16 @@ npm run dev
 
 Abre la dirección local que Vite muestre en la terminal, normalmente `http://localhost:5173`.
 
+## Ejecutar las pruebas
+
+Desde la carpeta `frontend/cliente`, ejecuta:
+
+```powershell
+npm test
+```
+
+Las pruebas comprueban la búsqueda por título, el caso sin coincidencias y el filtro por género.
+
 ## Estado del proyecto
 
-La versión actual contiene las pantallas y funciones existentes del sistema de cine. Las pruebas automatizadas, el flujo de GitHub Actions y la configuración de Docker se agregarán como siguientes avances del proyecto integrador.
+La versión actual contiene las pantallas y funciones existentes del sistema de cine, además de búsqueda, filtro por género y detalles de películas en la cartelera. Las pruebas automatizadas están configuradas; el flujo de GitHub Actions y Docker serán los siguientes avances del proyecto integrador.

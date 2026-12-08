@@ -6,6 +6,7 @@ import cuervo from "../pages/imgs/cuervo.jpg";
 import starwars from "../pages/imgs/starwars.jpg";
 import avengers from "../pages/imgs/avengers_animated.png";
 import forrestgump from "../pages/imgs/forrestgump.jpg";
+import { filtrarPeliculas } from "../utils/filtrarPeliculas.js";
 import "./Cartelera.css";
 
 const peliculas = [
@@ -51,13 +52,6 @@ const peliculas = [
   },
 ];
 
-const normalizarTexto = (texto) =>
-  texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
 function Cartelera() {
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState("");
@@ -70,14 +64,7 @@ function Cartelera() {
   );
 
   const peliculasFiltradas = useMemo(() => {
-    const tituloBuscado = normalizarTexto(busqueda);
-    return peliculas.filter((pelicula) => {
-      const coincideTitulo = normalizarTexto(pelicula.titulo).includes(tituloBuscado);
-      const coincideGenero =
-        generoSeleccionado === "Todos" || pelicula.genero === generoSeleccionado;
-
-      return coincideTitulo && coincideGenero;
-    });
+    return filtrarPeliculas(peliculas, busqueda, generoSeleccionado);
   }, [busqueda, generoSeleccionado]);
 
   return (

@@ -1,6 +1,6 @@
 # Cine
 
-Aplicación web de gestión y consulta de información de un cine. El proyecto contiene una interfaz en React, una API en Express y un esquema MySQL.
+Aplicación web de gestión y consulta de información de un cine. El proyecto contiene una interfaz en React, una API en Express y un esquema MySQL. La cartelera permite buscar películas por título, filtrarlas por género y consultar sus detalles.
 
 ## Requisitos
 

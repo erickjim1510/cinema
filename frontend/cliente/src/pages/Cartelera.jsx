@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Card, Form } from "react-bootstrap";
+import { Badge, Button, Card, Form, Modal } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import cuervo from "../pages/imgs/cuervo.jpg";
 import starwars from "../pages/imgs/starwars.jpg";
@@ -9,10 +9,46 @@ import forrestgump from "../pages/imgs/forrestgump.jpg";
 import "./Cartelera.css";
 
 const peliculas = [
-  { id: "el-cuervo", titulo: "El Cuervo", genero: "Acción", imagen: cuervo },
-  { id: "star-wars", titulo: "Star Wars", genero: "Ciencia ficción", imagen: starwars },
-  { id: "avengers", titulo: "Avengers", genero: "Acción", imagen: avengers },
-  { id: "forrest-gump", titulo: "Forrest Gump", genero: "Drama", imagen: forrestgump },
+  {
+    id: "el-cuervo",
+    titulo: "El Cuervo",
+    genero: "Acción",
+    clasificacion: "B-15",
+    duracion: 102,
+    sinopsis:
+      "Eric Draven regresa para buscar justicia después de que él y su prometida son atacados.",
+    imagen: cuervo,
+  },
+  {
+    id: "star-wars",
+    titulo: "Star Wars",
+    genero: "Ciencia ficción",
+    clasificacion: "A",
+    duracion: 121,
+    sinopsis:
+      "Un joven granjero se une a una rebelión que lucha contra un poderoso imperio galáctico.",
+    imagen: starwars,
+  },
+  {
+    id: "avengers",
+    titulo: "Avengers",
+    genero: "Acción",
+    clasificacion: "B",
+    duracion: 143,
+    sinopsis:
+      "Un equipo de héroes se reúne para proteger la Tierra ante una amenaza extraordinaria.",
+    imagen: avengers,
+  },
+  {
+    id: "forrest-gump",
+    titulo: "Forrest Gump",
+    genero: "Drama",
+    clasificacion: "B",
+    duracion: 142,
+    sinopsis:
+      "Forrest recuerda los momentos que marcaron su vida y la relación que siempre tuvo con Jenny.",
+    imagen: forrestgump,
+  },
 ];
 
 const normalizarTexto = (texto) =>
@@ -26,6 +62,7 @@ function Cartelera() {
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState("");
   const [generoSeleccionado, setGeneroSeleccionado] = useState("Todos");
+  const [peliculaSeleccionada, setPeliculaSeleccionada] = useState(null);
 
   const generos = useMemo(
     () => [...new Set(peliculas.map((pelicula) => pelicula.genero))],
@@ -84,18 +121,76 @@ function Cartelera() {
               <Card.Img variant="top" src={pelicula.imagen} alt={`Póster de ${pelicula.titulo}`} />
               <Card.Body>
                 <Card.Title>{pelicula.titulo}</Card.Title>
-                <Button variant="primary" onClick={() => navigate("/Sala")}>
-                  Horarios
-                </Button>
+                <Card.Text>{pelicula.sinopsis}</Card.Text>
+                <div className="cartelera-meta">
+                  <Badge bg="secondary">{pelicula.genero}</Badge>
+                  <span>{pelicula.duracion} min</span>
+                </div>
+                <div className="cartelera-actions">
+                  <Button
+                    variant="outline-primary"
+                    onClick={() => setPeliculaSeleccionada(pelicula)}
+                  >
+                    Ver detalles
+                  </Button>
+                  <Button variant="primary" onClick={() => navigate("/Sala")}>
+                    Horarios
+                  </Button>
+                </div>
               </Card.Body>
             </Card>
           ))}
         </section>
       ) : (
         <p className="cartelera-empty" role="status">
-          No se encontraron películas con ese título.
+          No se encontraron películas con esos filtros.
         </p>
       )}
+
+      <Modal
+        show={Boolean(peliculaSeleccionada)}
+        onHide={() => setPeliculaSeleccionada(null)}
+        centered
+      >
+        {peliculaSeleccionada && (
+          <>
+            <Modal.Header closeButton>
+              <Modal.Title>{peliculaSeleccionada.titulo}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <p>{peliculaSeleccionada.sinopsis}</p>
+              <dl className="cartelera-details">
+                <div>
+                  <dt>Género</dt>
+                  <dd>{peliculaSeleccionada.genero}</dd>
+                </div>
+                <div>
+                  <dt>Clasificación</dt>
+                  <dd>{peliculaSeleccionada.clasificacion}</dd>
+                </div>
+                <div>
+                  <dt>Duración</dt>
+                  <dd>{peliculaSeleccionada.duracion} minutos</dd>
+                </div>
+              </dl>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setPeliculaSeleccionada(null)}>
+                Cerrar
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setPeliculaSeleccionada(null);
+                  navigate("/Sala");
+                }}
+              >
+                Ver horarios
+              </Button>
+            </Modal.Footer>
+          </>
+        )}
+      </Modal>
     </main>
   );
 }

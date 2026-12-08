@@ -37,11 +37,44 @@
   object-fit: cover;
 }
 
+.cartelera-meta,
+.cartelera-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cartelera-meta {
+  margin: 16px 0;
+  color: #5d6268;
+}
+
+.cartelera-actions {
+  flex-wrap: wrap;
+}
+
 .cartelera-empty {
   padding: 24px;
   border: 1px solid #dee2e6;
   border-radius: 8px;
   text-align: center;
+}
+
+.cartelera-details {
+  margin: 20px 0 0;
+}
+
+.cartelera-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.cartelera-details dt,
+.cartelera-details dd {
+  margin: 0;
 }
 
 @media (max-width: 600px) {

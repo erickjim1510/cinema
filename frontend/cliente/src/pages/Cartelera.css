@@ -14,7 +14,7 @@
 
 .cartelera-filters {
   display: grid;
-  grid-template-columns: minmax(240px, 600px);
+  grid-template-columns: minmax(240px, 1fr) minmax(200px, 280px);
   gap: 16px;
   margin-bottom: 24px;
 }

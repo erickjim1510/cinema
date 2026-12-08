@@ -9,10 +9,10 @@ import forrestgump from "../pages/imgs/forrestgump.jpg";
 import "./Cartelera.css";
 
 const peliculas = [
-  { id: "el-cuervo", titulo: "El Cuervo", imagen: cuervo },
-  { id: "star-wars", titulo: "Star Wars", imagen: starwars },
-  { id: "avengers", titulo: "Avengers", imagen: avengers },
-  { id: "forrest-gump", titulo: "Forrest Gump", imagen: forrestgump },
+  { id: "el-cuervo", titulo: "El Cuervo", genero: "Acción", imagen: cuervo },
+  { id: "star-wars", titulo: "Star Wars", genero: "Ciencia ficción", imagen: starwars },
+  { id: "avengers", titulo: "Avengers", genero: "Acción", imagen: avengers },
+  { id: "forrest-gump", titulo: "Forrest Gump", genero: "Drama", imagen: forrestgump },
 ];
 
 const normalizarTexto = (texto) =>
@@ -25,13 +25,23 @@ const normalizarTexto = (texto) =>
 function Cartelera() {
   const navigate = useNavigate();
   const [busqueda, setBusqueda] = useState("");
+  const [generoSeleccionado, setGeneroSeleccionado] = useState("Todos");
+
+  const generos = useMemo(
+    () => [...new Set(peliculas.map((pelicula) => pelicula.genero))],
+    []
+  );
 
   const peliculasFiltradas = useMemo(() => {
     const tituloBuscado = normalizarTexto(busqueda);
-    return peliculas.filter((pelicula) =>
-      normalizarTexto(pelicula.titulo).includes(tituloBuscado)
-    );
-  }, [busqueda]);
+    return peliculas.filter((pelicula) => {
+      const coincideTitulo = normalizarTexto(pelicula.titulo).includes(tituloBuscado);
+      const coincideGenero =
+        generoSeleccionado === "Todos" || pelicula.genero === generoSeleccionado;
+
+      return coincideTitulo && coincideGenero;
+    });
+  }, [busqueda, generoSeleccionado]);
 
   return (
     <main className="cartelera-page">
@@ -40,7 +50,7 @@ function Cartelera() {
         <p>Busca una película por su título.</p>
       </header>
 
-      <section className="cartelera-filters" aria-label="Búsqueda de películas">
+      <section className="cartelera-filters" aria-label="Filtros de películas">
         <Form.Group controlId="buscar-pelicula">
           <Form.Label>Buscar por título</Form.Label>
           <Form.Control
@@ -49,6 +59,21 @@ function Cartelera() {
             value={busqueda}
             onChange={(event) => setBusqueda(event.target.value)}
           />
+        </Form.Group>
+
+        <Form.Group controlId="filtrar-genero">
+          <Form.Label>Género</Form.Label>
+          <Form.Select
+            value={generoSeleccionado}
+            onChange={(event) => setGeneroSeleccionado(event.target.value)}
+          >
+            <option value="Todos">Todos los géneros</option>
+            {generos.map((genero) => (
+              <option key={genero} value={genero}>
+                {genero}
+              </option>
+            ))}
+          </Form.Select>
         </Form.Group>
       </section>
 

@@ -1,76 +1,78 @@
-import React from "react";
-import Button from 'react-bootstrap/Button';
-import Card from 'react-bootstrap/Card';
-import cuervo from '../pages/imgs/cuervo.jpg'
-import starwars from '../pages/imgs/starwars.jpg'
-import avengers from '../pages/imgs/avengers_animated.png'
-import forrestgump from '../pages/imgs/forrestgump.jpg'
-import './Cartelera.css';
-import { useNavigate, Link} from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button, Card, Form } from "react-bootstrap";
+import "bootstrap/dist/css/bootstrap.min.css";
+import cuervo from "../pages/imgs/cuervo.jpg";
+import starwars from "../pages/imgs/starwars.jpg";
+import avengers from "../pages/imgs/avengers_animated.png";
+import forrestgump from "../pages/imgs/forrestgump.jpg";
+import "./Cartelera.css";
 
+const peliculas = [
+  { id: "el-cuervo", titulo: "El Cuervo", imagen: cuervo },
+  { id: "star-wars", titulo: "Star Wars", imagen: starwars },
+  { id: "avengers", titulo: "Avengers", imagen: avengers },
+  { id: "forrest-gump", titulo: "Forrest Gump", imagen: forrestgump },
+];
+
+const normalizarTexto = (texto) =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 
 function Cartelera() {
-    const navigate = useNavigate();
-    return (
-        <div className="card-container">
-            <Card style={{ width: '18rem' }}>
-                <Card.Img variant="top" src={cuervo} />
-                <Card.Body>
-                    <Card.Title>El Cuervo</Card.Title>
-                    <Card.Text>
-                    Some quick example text to build on the card title and make up the
-                    bulk of the card's content.
-                    </Card.Text>
-                    <Button variant="primary" onClick={() => navigate('/sala')}>
-                        Horarios
-                    </Button>
-                </Card.Body>
-            </Card>
+  const navigate = useNavigate();
+  const [busqueda, setBusqueda] = useState("");
 
-            <Card style={{ width: '18rem' }}>
-                <Card.Img variant="top" src={starwars} />
-                <Card.Body>
-                    <Card.Title>Star Wars</Card.Title>
-                    <Card.Text>
-                    Some quick example text to build on the card title and make up the
-                    bulk of the card's content.
-                    </Card.Text>
-                    <Button variant="primary" onClick={() => navigate('/sala')}>
-                        Horarios
-                    </Button>
-                </Card.Body>
-            </Card>
+  const peliculasFiltradas = useMemo(() => {
+    const tituloBuscado = normalizarTexto(busqueda);
+    return peliculas.filter((pelicula) =>
+      normalizarTexto(pelicula.titulo).includes(tituloBuscado)
+    );
+  }, [busqueda]);
 
-            <Card style={{ width: '18rem' }}>
-                <Card.Img variant="top" src={avengers} />
-                <Card.Body>
-                    <Card.Title>Avengers</Card.Title>
-                    <Card.Text>
-                    Some quick example text to build on the card title and make up the
-                    bulk of the card's content.
-                    </Card.Text>
-                    <Button variant="primary" onClick={() => navigate('/sala')}>
-                        Horarios
-                    </Button>
-                </Card.Body>
-            </Card>
+  return (
+    <main className="cartelera-page">
+      <header className="cartelera-header">
+        <h1>Cartelera</h1>
+        <p>Busca una película por su título.</p>
+      </header>
 
-            <Card style={{ width: '18rem' }}>
-                <Card.Img variant="top" src={forrestgump} />
-                <Card.Body>
-                    <Card.Title>Forrest Gump</Card.Title>
-                    <Card.Text>
-                    Some quick example text to build on the card title and make up the
-                    bulk of the card's content.
-                    </Card.Text>
-                    <Button variant="primary" onClick={() => navigate('/sala')}>
-                        Horarios
-                    </Button>
-                </Card.Body>
+      <section className="cartelera-filters" aria-label="Búsqueda de películas">
+        <Form.Group controlId="buscar-pelicula">
+          <Form.Label>Buscar por título</Form.Label>
+          <Form.Control
+            type="search"
+            placeholder="Ej. Star Wars"
+            value={busqueda}
+            onChange={(event) => setBusqueda(event.target.value)}
+          />
+        </Form.Group>
+      </section>
+
+      {peliculasFiltradas.length > 0 ? (
+        <section className="card-container" aria-label="Películas disponibles">
+          {peliculasFiltradas.map((pelicula) => (
+            <Card key={pelicula.id}>
+              <Card.Img variant="top" src={pelicula.imagen} alt={`Póster de ${pelicula.titulo}`} />
+              <Card.Body>
+                <Card.Title>{pelicula.titulo}</Card.Title>
+                <Button variant="primary" onClick={() => navigate("/Sala")}>
+                  Horarios
+                </Button>
+              </Card.Body>
             </Card>
-        </div>
-      );
-        
+          ))}
+        </section>
+      ) : (
+        <p className="cartelera-empty" role="status">
+          No se encontraron películas con ese título.
+        </p>
+      )}
+    </main>
+  );
 }
 
 export default Cartelera;

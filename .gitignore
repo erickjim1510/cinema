@@ -10,6 +10,9 @@
 .env.*
 !.env.example
 
+# Local Docker credentials
+/docker.env
+
 # Logs and local editor files
 *.log
 npm-debug.log*

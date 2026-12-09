@@ -63,6 +63,33 @@ npm test
 
 Las pruebas comprueban la búsqueda por título, el caso sin coincidencias y el filtro por género.
 
+## Ejecutar con Docker
+
+Necesitas Docker Desktop abierto. Desde la carpeta raiz del proyecto, crea el archivo local de configuracion y pon una password para MySQL:
+
+```powershell
+Copy-Item docker.env.example docker.env
+```
+
+Edita `docker.env` y cambia `MYSQL_ROOT_PASSWORD`. Ese archivo esta ignorado por Git.
+
+Si tienes el backend o frontend corriendo localmente, detenlos primero para liberar los puertos 4000 y 5173. Despues inicia los contenedores:
+
+```powershell
+docker compose --env-file docker.env up --build -d
+docker compose ps
+```
+
+Abre `http://localhost:5173`. La API queda en `http://localhost:4000`. MySQL se publica en el puerto local `3307`, para no chocar con una instalacion local de MySQL que use el puerto 3306.
+
+La primera vez, Docker crea la base `dbcinema` e importa `DbCinema.sql`. Los datos quedan guardados en un volumen de Docker. Para detener la aplicacion sin borrar la base:
+
+```powershell
+docker compose down
+```
+
+No uses `docker compose down -v` salvo que quieras borrar tambien la base guardada.
+
 ## Estado del proyecto
 
-La versión actual contiene las pantallas y funciones existentes del sistema de cine, además de búsqueda, filtro por género y detalles de películas en la cartelera. Las pruebas automatizadas están configuradas; el flujo de GitHub Actions y Docker serán los siguientes avances del proyecto integrador.
+La aplicacion incluye busqueda, filtro por genero y detalles de peliculas. Las tres pruebas automatizadas pasan localmente y GitHub Actions las ejecuta al subir cambios. Docker permite iniciar la base de datos, la API y el frontend en contenedores.

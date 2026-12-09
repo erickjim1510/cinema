@@ -1,49 +1,47 @@
-# Cine
+# CineTec - Proyecto integrador
 
-Aplicación web de gestión y consulta de información de un cine. El proyecto contiene una interfaz en React, una API en Express y un esquema MySQL. La cartelera permite buscar películas por título, filtrarlas por género y consultar sus detalles.
+Aplicación web para consultar y administrar información de un cine. Incluye una interfaz en React, una API en Express y una base de datos MySQL. En la cartelera se pueden buscar películas por título, filtrarlas por género y consultar sus detalles. También cuenta con pantallas administrativas para catálogos del cine y una interfaz de selección de asientos.
 
-## Requisitos
+## Tecnologías y requisitos
 
-- Node.js y npm
-- MySQL Server 8.0
-- MySQL Workbench (recomendado para importar la base de datos)
+- Node.js 22 y npm.
+- MySQL Server 8.0 para ejecutar la aplicación localmente.
+- Docker Desktop para ejecutarla en contenedores.
+- MySQL Workbench es opcional y sirve para importar o revisar la base de datos.
 
-## Preparar la base de datos
+## Preparar la base de datos para ejecución local
 
-1. Inicia MySQL Server y conéctate desde Workbench con el usuario `root`.
-2. Crea el esquema vacío:
+1. Inicia MySQL Server y conéctate desde MySQL Workbench con tu usuario local.
+2. Crea la base vacía:
 
    ```sql
    CREATE DATABASE IF NOT EXISTS dbcinema;
    ```
 
-3. Selecciona `dbcinema` en Workbench y ejecuta el archivo `DbCinema.sql` de este repositorio.
+3. Selecciona `dbcinema` y ejecuta `DbCinema.sql` desde Workbench. El archivo crea las tablas y agrega datos de ejemplo. Impórtalo en una base vacía, ya que el script elimina y vuelve a crear tablas.
 
-El archivo SQL crea tablas y agrega datos de ejemplo. Está pensado para una base vacía; contiene instrucciones que eliminan y vuelven a crear tablas.
+## Iniciar el backend localmente
 
-## Iniciar el backend
-
-Desde `cinema-backend`, instala dependencias y crea tu archivo local de configuración:
+Desde la carpeta raíz del proyecto, abre una terminal y ejecuta:
 
 ```powershell
 cd cinema-backend
 npm install
 Copy-Item .env.example .env
+notepad .env
 ```
 
-Edita `cinema-backend/.env` y reemplaza `DB_PASSWORD` con la contraseña local de MySQL. No compartas ni subas ese archivo.
-
-Inicia la API:
+En `cinema-backend/.env`, configura `DB_PASSWORD` con la contraseña de tu MySQL local. No subas `.env` a GitHub. Mantén MySQL Server iniciado y, desde `cinema-backend`, inicia la API:
 
 ```powershell
 npm run dev
 ```
 
-La API usa `http://localhost:4000`.
+Resultado esperado: `Server is listening on port 4000`.
 
-## Iniciar el frontend
+## Iniciar el frontend localmente
 
-En otra terminal, desde `frontend/cliente`:
+Abre otra terminal desde la carpeta raíz del proyecto y ejecuta:
 
 ```powershell
 cd frontend/cliente
@@ -51,45 +49,56 @@ npm install
 npm run dev
 ```
 
-Abre la dirección local que Vite muestre en la terminal, normalmente `http://localhost:5173`.
+Abre la dirección que Vite indique, normalmente `http://localhost:5173`. Resultado esperado: la aplicación carga en el navegador y se comunica con la API en `http://localhost:4000`.
 
-## Ejecutar las pruebas
+## Ejecutar las pruebas automatizadas
 
-Desde la carpeta `frontend/cliente`, ejecuta:
+Desde la carpeta raíz del proyecto, ejecuta:
 
 ```powershell
+cd frontend/cliente
+npm install
 npm test
 ```
 
-Las pruebas comprueban la búsqueda por título, el caso sin coincidencias y el filtro por género.
+Resultado esperado: 3 pruebas pasan y 0 fallan. Las pruebas cubren búsqueda por título, manejo de acentos y ausencia de coincidencias, y filtro por género.
+
+## GitHub Actions
+
+El flujo de `.github/workflows/ci.yml` se ejecuta al subir cambios a `main` y al abrir un pull request hacia `main`. Instala las dependencias del frontend, corre `npm test` y ejecuta `npm run build`. En GitHub, abre la pestaña **Actions** y busca una ejecución verde con el estado **Success**.
 
 ## Ejecutar con Docker
 
-Necesitas Docker Desktop abierto. Desde la carpeta raiz del proyecto, crea el archivo local de configuracion y pon una password para MySQL:
+Asegúrate de que Docker Desktop esté abierto y muestre que el motor está activo. Si el backend o frontend local están ejecutándose, detenlos con `Ctrl+C` para liberar los puertos 4000 y 5173.
+
+Desde la carpeta raíz del proyecto, crea la configuración local:
 
 ```powershell
 Copy-Item docker.env.example docker.env
+notepad docker.env
 ```
 
-Edita `docker.env` y cambia `MYSQL_ROOT_PASSWORD`. Ese archivo esta ignorado por Git.
+Cambia `MYSQL_ROOT_PASSWORD` en `docker.env` y guarda el archivo. No compartas ni subas `docker.env`; está excluido de Git.
 
-Si tienes el backend o frontend corriendo localmente, detenlos primero para liberar los puertos 4000 y 5173. Despues inicia los contenedores:
+Construye las imágenes e inicia MySQL, el backend y el frontend:
 
 ```powershell
 docker compose --env-file docker.env up --build -d
-docker compose ps
+docker compose --env-file docker.env ps
 ```
 
-Abre `http://localhost:5173`. La API queda en `http://localhost:4000`. MySQL se publica en el puerto local `3307`, para no chocar con una instalacion local de MySQL que use el puerto 3306.
+Resultado esperado: aparecen los servicios `db`, `backend` y `frontend`; la base de datos muestra `healthy`. Abre `http://localhost:5173`. La API está en `http://localhost:4000`. MySQL usa el puerto local `3307` para no chocar con una instalación local que use `3306`.
 
-La primera vez, Docker crea la base `dbcinema` e importa `DbCinema.sql`. Los datos quedan guardados en un volumen de Docker. Para detener la aplicacion sin borrar la base:
+En el primer inicio, Docker crea la base `dbcinema` e importa `DbCinema.sql`. Los datos se conservan en el volumen `mysql_data`. Para ver los mensajes de los contenedores:
 
 ```powershell
-docker compose down
+docker compose --env-file docker.env logs -f db backend frontend
 ```
 
-No uses `docker compose down -v` salvo que quieras borrar tambien la base guardada.
+Presiona `Ctrl+C` para dejar de ver los mensajes; esto no detiene los contenedores. Para detener los servicios conservando la base:
 
-## Estado del proyecto
+```powershell
+docker compose --env-file docker.env down
+```
 
-La aplicacion incluye busqueda, filtro por genero y detalles de peliculas. Las tres pruebas automatizadas pasan localmente y GitHub Actions las ejecuta al subir cambios. Docker permite iniciar la base de datos, la API y el frontend en contenedores.
+No uses `docker compose down -v` a menos que quieras borrar también el volumen con los datos de MySQL.
